@@ -831,6 +831,11 @@ def db_connect(to: str, allow_uri=False, readonly=False) -> Connection:
             _Pool = ConnectionPool(int(maxconn), readonly=False)
         pool = _Pool
 
+    # CosmoFrance: DO PgBouncer pools only expose their own pool name, not the
+    # 'postgres' maintenance DB. Redirect it to the configured database.
+    if to == 'postgres' and config['db_name']:
+        to = config['db_name'][0]
+    
     db, info = connection_info_for(to, readonly)
     if not allow_uri and db != to:
         raise ValueError('URI connections not allowed')
